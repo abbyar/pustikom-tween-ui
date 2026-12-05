@@ -25,7 +25,7 @@ function pktw_updater_get_repo() {
 	if ( defined( 'PKTWEEN_GITHUB_REPO' ) && is_string( PKTWEEN_GITHUB_REPO ) && '' !== trim( PKTWEEN_GITHUB_REPO ) ) {
 		$repo = trim( PKTWEEN_GITHUB_REPO );
 	} else {
-		$repo = trim( (string) pktween_get_option( 'github_repo', '' ) );
+		$repo = trim( (string) pktween_get_option( 'github_repo', 'abbyar/pustikom-tween-ui' ) );
 	}
 
 	// Normalize full GitHub URLs like https://github.com/owner/repo(.git) -> owner/repo.

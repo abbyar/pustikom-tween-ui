@@ -731,7 +731,7 @@ function pktween_customize_register( $wp_customize ) {
 	$wp_customize->add_setting(
 		'pktween_github_repo',
 		array(
-			'default'           => '',
+			'default'           => 'abbyar/pustikom-tween-ui',
 			'sanitize_callback' => 'sanitize_text_field',
 		)
 	);
