@@ -1,0 +1,28 @@
+name: Release Pustikom Tween UI Theme
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package pustikom-tween-ui.zip
+        run: |
+          mkdir -p /tmp/pkg/pustikom-tween-ui
+          rsync -av --exclude='.git' --exclude='.github' --exclude='*.zip' ./ /tmp/pkg/pustikom-tween-ui/
+          cd /tmp/pkg && zip -r "${GITHUB_WORKSPACE}/pustikom-tween-ui.zip" pustikom-tween-ui
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pustikom-tween-ui.zip
+          generate_release_notes: true

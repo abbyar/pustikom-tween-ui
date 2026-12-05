@@ -1,0 +1,97 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "color": {
+      "palette": [
+        {
+          "slug": "obsidian",
+          "color": "#09090B",
+          "name": "Tween Obsidian"
+        },
+        {
+          "slug": "zinc-900",
+          "color": "#18181B",
+          "name": "Zinc Surface"
+        },
+        {
+          "slug": "lime",
+          "color": "#A3E635",
+          "name": "Tween Lime"
+        },
+        {
+          "slug": "emerald",
+          "color": "#10B981",
+          "name": "UIN Emerald"
+        },
+        {
+          "slug": "violet",
+          "color": "#8B5CF6",
+          "name": "Starfall Violet"
+        },
+        {
+          "slug": "zinc-500",
+          "color": "#71717A",
+          "name": "Zinc Muted"
+        },
+        {
+          "slug": "paper",
+          "color": "#FAFAFA",
+          "name": "Editorial Paper"
+        },
+        {
+          "slug": "white",
+          "color": "#FFFFFF",
+          "name": "Pure White"
+        }
+      ]
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "fontFamily": "\"Outfit\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "slug": "display",
+          "name": "Outfit"
+        },
+        {
+          "fontFamily": "\"Outfit\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+          "slug": "body",
+          "name": "Outfit"
+        },
+        {
+          "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace",
+          "slug": "mono",
+          "name": "JetBrains Mono"
+        }
+      ]
+    },
+    "layout": {
+      "contentSize": "820px",
+      "wideSize": "1260px"
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--tw-bg)",
+      "text": "var(--tw-text)"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--body)",
+      "lineHeight": "1.7"
+    },
+    "elements": {
+      "heading": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--display)",
+          "fontWeight": "700"
+        }
+      },
+      "link": {
+        "color": {
+          "text": "var(--tw-accent-text)"
+        }
+      }
+    }
+  }
+}
