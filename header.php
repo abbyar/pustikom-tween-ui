@@ -257,6 +257,34 @@ if ( $loader_enabled && ! is_customize_preview() ) :
 				</div>
 			</div>
 		</div>
+
+		<!-- Smooth GPU-Accelerated Sticky Compact Pill (shown when scrolled down like tween-ui.staticmania.com) -->
+		<div class="tw-sticky-pill" data-tw-sticky-pill aria-hidden="true">
+			<div class="tw-brand<?php echo $light_logo ? ' tw-brand-has-light-logo' : ''; ?>">
+				<?php if ( has_custom_logo() ) : ?>
+					<?php the_custom_logo(); ?>
+					<?php if ( $light_logo ) : ?>
+						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="tw-light-logo-link" rel="home">
+							<img src="<?php echo esc_url( $light_logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" class="tw-light-logo" />
+						</a>
+					<?php endif; ?>
+				<?php else : ?>
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="tw-brand" rel="home">
+						<span class="tw-brand-name"><?php bloginfo( 'name' ); ?></span>
+					</a>
+				<?php endif; ?>
+			</div>
+
+			<button type="button" class="tw-sticky-search" data-tw-search-open aria-label="<?php esc_attr_e( 'Buka Pencarian', 'pustikom-tween-ui' ); ?>">
+				<?php echo pktw_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span><?php esc_html_e( 'Search', 'pustikom-tween-ui' ); ?></span>
+				<kbd>Ctrl K</kbd>
+			</button>
+
+			<button type="button" class="tw-sticky-expand" data-tw-sticky-expand aria-label="<?php esc_attr_e( 'Tampilkan Menu Lengkap', 'pustikom-tween-ui' ); ?>" title="<?php esc_attr_e( 'Tampilkan Menu', 'pustikom-tween-ui' ); ?>">
+				<?php echo pktw_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</button>
+		</div>
 	</div>
 
 	<!-- Mobile Fullscreen Overlay Menu with Accordions -->

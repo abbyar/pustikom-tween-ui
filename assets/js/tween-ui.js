@@ -1377,26 +1377,114 @@
 			if (openKey && !bar.contains(e.target)) closePanel(true);
 		});
 
-		// Auto-hide navbar on scroll down, expo reveal on scroll up
+		// Smooth GPU cross-transition between Full Navbar and Compact Sticky Pill
+		var stickyPill = document.querySelector('[data-tw-sticky-pill]');
+		var stickyExpand = document.querySelector('[data-tw-sticky-expand]');
 		var lastY = window.scrollY || 0;
-		var hidden = false;
+		var isCompact = false;
+
+		var setCompact = function (next) {
+			if (next === isCompact) return;
+			isCompact = next;
+
+			if (isCompact && openKey) {
+				closePanel(true);
+			}
+
+			if (stickyPill) {
+				stickyPill.classList.toggle('is-visible', isCompact);
+				stickyPill.setAttribute('aria-hidden', isCompact ? 'false' : 'true');
+			}
+
+			if (hasGSAP && !prefersReducedMotion) {
+				if (isCompact) {
+					window.gsap.to(bar, {
+						y: -22,
+						scale: 0.96,
+						autoAlpha: 0,
+						duration: 0.3,
+						ease: 'power2.in',
+						overwrite: 'auto',
+						onComplete: function () {
+							bar.style.pointerEvents = 'none';
+						},
+					});
+					if (stickyPill) {
+						window.gsap.fromTo(
+							stickyPill,
+							{ xPercent: -50, x: 0, y: -18, scale: 0.92, autoAlpha: 0 },
+							{
+								xPercent: -50,
+								x: 0,
+								y: 0,
+								scale: 1,
+								autoAlpha: 1,
+								duration: 0.42,
+								delay: 0.08,
+								ease: 'power3.out',
+								overwrite: 'auto',
+							}
+						);
+					}
+				} else {
+					if (stickyPill) {
+						window.gsap.to(stickyPill, {
+							xPercent: -50,
+							x: 0,
+							y: -16,
+							scale: 0.93,
+							autoAlpha: 0,
+							duration: 0.24,
+							ease: 'power2.in',
+							overwrite: 'auto',
+						});
+					}
+					bar.style.pointerEvents = 'auto';
+					window.gsap.fromTo(
+						bar,
+						{ y: -18, scale: 0.97, autoAlpha: 0 },
+						{
+							y: 0,
+							scale: 1,
+							autoAlpha: 1,
+							duration: 0.4,
+							delay: 0.06,
+							ease: 'power3.out',
+							overwrite: 'auto',
+							onComplete: measureInks,
+						}
+					);
+				}
+			} else {
+				bar.style.opacity = isCompact ? '0' : '1';
+				bar.style.pointerEvents = isCompact ? 'none' : 'auto';
+				if (stickyPill) {
+					stickyPill.style.opacity = isCompact ? '1' : '0';
+					stickyPill.style.transform = isCompact ? 'translate3d(-50%, 0, 0)' : 'translate3d(-50%, -18px, 0)';
+				}
+			}
+		};
+
+		if (stickyExpand) {
+			stickyExpand.addEventListener('click', function () {
+				setCompact(false);
+			});
+		}
+
 		window.addEventListener('scroll', function () {
 			var y = window.scrollY || 0;
 			var delta = y - lastY;
 			if (Math.abs(delta) < 6) return;
 			lastY = y;
-			var next = delta > 0 && y > 220 && !openKey;
-			if (next === hidden) return;
-			hidden = next;
-			if (hasGSAP && !prefersReducedMotion) {
-				window.gsap.to(bar, {
-					yPercent: next ? -170 : 0,
-					duration: next ? 0.45 : 0.65,
-					ease: next ? 'power3.in' : 'expo.out',
-					overwrite: 'auto',
-				});
-			} else {
-				bar.style.transform = next ? 'translateY(-170%)' : 'translateY(0)';
+
+			if (y <= 100) {
+				setCompact(false);
+				return;
+			}
+			if (delta > 0 && y > 160 && !openKey) {
+				setCompact(true);
+			} else if (delta < -14) {
+				setCompact(false);
 			}
 		}, { passive: true });
 

@@ -3875,3 +3875,233 @@ body.tw-btn-posts-on .tw-prose a.wp-block-button__link.tw-btn-ghost {
 .admin-bar .tw-fullwidth-canvas {
 	padding-top: clamp(7.25rem, 10vw, 8.25rem);
 }
+
+
+/* ==========================================================================
+   STICKY COMPACT NAVBAR PILL ON SCROLL (GPU-accelerated like tween-ui.staticmania.com)
+   ========================================================================== */
+.tw-goo-bar {
+	transform-origin: center top;
+	will-change: transform, opacity;
+}
+
+.tw-sticky-pill {
+	position: fixed;
+	top: 1rem;
+	left: 50%;
+	transform: translate3d(-50%, -18px, 0) scale(0.94);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	z-index: 910;
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	min-width: min(470px, calc(100vw - 2rem));
+	gap: 1.5rem;
+	padding: 0.5rem 0.6rem 0.5rem 1.35rem;
+	border-radius: 9999px;
+	border: 1px solid rgba(159, 212, 214, 0.18);
+	background: rgba(7, 29, 27, 0.86);
+	backdrop-filter: blur(20px) saturate(160%);
+	-webkit-backdrop-filter: blur(20px) saturate(160%);
+	box-shadow: 0 22px 54px -20px rgba(0, 0, 0, 0.65);
+	will-change: transform, opacity;
+}
+
+.admin-bar .tw-sticky-pill {
+	top: calc(32px + 1rem);
+}
+
+@media (max-width: 782px) {
+	.admin-bar .tw-sticky-pill {
+		top: calc(46px + 0.85rem);
+	}
+}
+
+[data-theme="light"] .tw-sticky-pill {
+	background: rgba(255, 255, 255, 0.88);
+	border-color: rgba(15, 23, 42, 0.12);
+	box-shadow: 0 18px 44px -18px rgba(15, 23, 42, 0.22);
+}
+
+.tw-sticky-pill.is-visible {
+	pointer-events: auto;
+	visibility: visible;
+}
+
+.tw-sticky-pill .tw-brand {
+	padding-right: 0.25rem;
+}
+
+.tw-sticky-pill .tw-brand .custom-logo,
+.tw-sticky-pill .tw-brand .tw-light-logo {
+	height: 25px;
+	max-height: 26px;
+	max-width: 130px;
+}
+
+[data-theme="light"] .tw-sticky-pill .tw-brand:not(.tw-brand-has-light-logo) .custom-logo {
+	filter: brightness(0);
+}
+
+.tw-sticky-search {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	min-width: 170px;
+	height: 38px;
+	padding: 0 0.5rem 0 0.95rem;
+	margin-left: auto;
+	border-radius: 9999px;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	background: rgba(255, 255, 255, 0.08);
+	color: rgba(232, 243, 242, 0.82);
+	font-family: var(--tw-font-body);
+	font-size: 0.84rem;
+	font-weight: 500;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.tw-sticky-search svg {
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+}
+
+.tw-sticky-search kbd {
+	margin-left: auto;
+	padding: 0.18rem 0.55rem;
+	border-radius: 9999px;
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	font-family: var(--tw-font-mono);
+	font-size: 0.68rem;
+	font-weight: 600;
+	color: #e8f3f2;
+	line-height: 1.2;
+}
+
+.tw-sticky-search:hover {
+	border-color: var(--tw-lime);
+	color: #ffffff;
+}
+
+[data-theme="light"] .tw-sticky-search {
+	background: rgba(15, 23, 42, 0.06);
+	border-color: rgba(15, 23, 42, 0.12);
+	color: #52525b;
+}
+
+[data-theme="light"] .tw-sticky-search svg {
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+}
+
+.tw-sticky-search kbd {
+	background: #ffffff;
+	border-color: rgba(15, 23, 42, 0.12);
+	color: #18181b;
+}
+
+[data-theme="light"] .tw-sticky-search:hover {
+	border-color: rgba(15, 23, 42, 0.28);
+	color: #09090b;
+}
+
+.tw-sticky-expand {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	background: rgba(255, 255, 255, 0.06);
+	color: #e8f3f2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.tw-sticky-expand svg {
+	width: 16px;
+	height: 16px;
+}
+
+.tw-sticky-expand:hover {
+	border-color: var(--tw-lime);
+	color: var(--tw-lime);
+}
+
+[data-theme="light"] .tw-sticky-expand {
+	background: rgba(15, 23, 42, 0.05);
+	border-color: rgba(15, 23, 42, 0.12);
+	color: #18181b;
+}
+
+[data-theme="light"] .tw-sticky-expand:hover {
+	border-color: rgba(15, 23, 42, 0.3);
+	background: rgba(15, 23, 42, 0.1);
+}
+
+
+/* ==========================================================================
+   PROSE & GUTENBERG TABLES (Dark & Light Mode Adaptive Stripes)
+   ========================================================================== */
+.tw-prose .wp-block-table {
+	margin: 1.25rem 0 2rem;
+	overflow-x: auto;
+}
+
+.tw-prose table,
+.tw-prose .wp-block-table table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1px solid var(--tw-border);
+	border-radius: var(--tw-radius-sm);
+	overflow: hidden;
+	background: transparent;
+}
+
+.tw-prose table th,
+.tw-prose table td,
+.tw-prose .wp-block-table th,
+.tw-prose .wp-block-table td {
+	padding: 0.8rem 1rem;
+	border: 1px solid var(--tw-border);
+	color: var(--tw-text);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.tw-prose table thead th,
+.tw-prose .wp-block-table thead th {
+	background: var(--tw-bg-elevated);
+	font-family: var(--tw-font-display);
+	font-weight: 600;
+	color: var(--tw-text);
+}
+
+/* Override WordPress core #f0f0f0 stripe background that breaks Dark Mode contrast */
+.tw-prose .wp-block-table.is-style-stripes {
+	border-bottom: 0;
+}
+
+.tw-prose .wp-block-table.is-style-stripes tbody tr:nth-child(odd) {
+	background-color: rgba(255, 255, 255, 0.045) !important;
+}
+
+[data-theme="light"] .tw-prose .wp-block-table.is-style-stripes tbody tr:nth-child(odd) {
+	background-color: #f4f5f7 !important;
+}
+
+.tw-prose .wp-block-table tbody tr:hover {
+	background-color: rgba(255, 255, 255, 0.075);
+}
+
+[data-theme="light"] .tw-prose .wp-block-table tbody tr:hover {
+	background-color: rgba(15, 23, 42, 0.04);
+}
