@@ -27,9 +27,27 @@ function pktw_on_theme_activate() {
 
 	pktw_seed_initial_team_members();
 	pktw_seed_initial_hub_services();
-	pktw_fix_tim_pustikom_page_template();
 }
 add_action( 'after_switch_theme', 'pktw_on_theme_activate' );
+
+/**
+ * Ensure `/tim-pustikom/` and `/tim-ptipd/` always use `page-tim-pustikom.php`
+ * while Pustikom Tween UI is active, without overwriting `_wp_page_template`
+ * (so switching back to the legacy Gutenify theme keeps `archive-product` intact).
+ *
+ * @param string $template Resolved template path.
+ * @return string
+ */
+function pktw_force_team_page_template( $template ) {
+	if ( is_page( array( 'tim-pustikom', 'tim-ptipd' ) ) ) {
+		$custom = PKTWEEN_DIR . '/page-tim-pustikom.php';
+		if ( file_exists( $custom ) ) {
+			return $custom;
+		}
+	}
+	return $template;
+}
+add_filter( 'template_include', 'pktw_force_team_page_template', 99 );
 
 /**
  * Seed 10 official Tim PUSTIKOM members if CPT `tim_pustikom` is empty.
@@ -160,15 +178,5 @@ function pktw_seed_initial_hub_services() {
 		update_post_meta( $pid, '_pktw_srv_desc', $s['desc'] );
 		update_post_meta( $pid, '_pktw_srv_url', esc_url_raw( $s['url'] ) );
 		update_post_meta( $pid, '_pktw_srv_icon', $s['icon'] );
-	}
-}
-
-/**
- * Reset legacy Gutenify `archive-product` page template on `tim-pustikom` page.
- */
-function pktw_fix_tim_pustikom_page_template() {
-	$page = get_page_by_path( 'tim-pustikom' );
-	if ( $page && 'archive-product' === get_post_meta( $page->ID, '_wp_page_template', true ) ) {
-		update_post_meta( $page->ID, '_wp_page_template', 'default' );
 	}
 }
