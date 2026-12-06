@@ -3862,3 +3862,16 @@ body.tw-btn-posts-on .tw-prose a.wp-block-button__link.tw-btn-ghost {
 	height: 17px;
 	display: block;
 }
+
+
+/* Elementor & Fullwidth Page Top & Bottom Clearance */
+.tw-elementor-main,
+.tw-fullwidth-canvas {
+	padding-top: clamp(6rem, 9vw, 7.25rem);
+	padding-bottom: clamp(3.5rem, 6vw, 5rem);
+}
+
+.admin-bar .tw-elementor-main,
+.admin-bar .tw-fullwidth-canvas {
+	padding-top: clamp(7.25rem, 10vw, 8.25rem);
+}
