@@ -67,7 +67,6 @@ $render_flip_card = function ( $member, $num, $default_email, $helpdesk_url, $is
 					<?php else : ?>
 						<div class="tw-scatter-avatar-fallback" aria-hidden="true"><?php echo esc_html( $initials ); ?></div>
 					<?php endif; ?>
-					<span class="tw-flip-index"><?php echo esc_html( $eyebrow ); ?></span>
 				</figure>
 				<div class="tw-scatter-meta">
 					<div class="tw-scatter-meta-head">
