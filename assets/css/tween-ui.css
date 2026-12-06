@@ -523,24 +523,45 @@ h1, h2, h3, h4, h5, h6 {
 
 .tw-search-form {
 	display: flex;
-	gap: 0.5rem;
-}
-
-.tw-search-input {
-	flex: 1;
-	height: 46px;
-	padding: 0 1rem;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 4px 4px 4px 14px;
 	border-radius: var(--tw-radius-pill);
 	border: 1px solid var(--tw-border-strong);
 	background: var(--tw-bg);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tw-search-form:focus-within {
+	border-color: var(--tw-lime);
+	box-shadow: 0 0 0 3px var(--tw-lime-soft);
+}
+
+.tw-search-input {
+	flex: 1 1 0%;
+	min-width: 0;
+	width: 100%;
+	height: 38px;
+	padding: 0 0.25rem;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
 	color: var(--tw-text);
-	font-size: 0.95rem;
+	font-size: 0.9rem;
 	font-family: inherit;
 	outline: none;
 }
 
-.tw-search-input:focus {
-	border-color: var(--tw-lime);
+.tw-search-input::placeholder {
+	color: var(--tw-text-subtle);
+}
+
+.tw-search-form .tw-btn {
+	flex-shrink: 0;
+	height: 38px;
+	padding: 0 1.15rem;
+	font-size: 0.86rem;
+	border-radius: var(--tw-radius-pill);
 }
 
 /* ==========================================================================
