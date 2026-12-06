@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PKTWEEN_VERSION', '1.0.20' );
+define( 'PKTWEEN_VERSION', '1.0.22' );
 define( 'PKTWEEN_DIR', get_template_directory() );
 define( 'PKTWEEN_URI', get_template_directory_uri() );
 
@@ -91,15 +91,17 @@ function pktween_enqueue_assets() {
 		PKTWEEN_VERSION
 	);
 
-	// Dynamic layout width & accent color tokens from Customizer.
+	// Dynamic layout width, button radius, & accent color tokens from Customizer.
 	$container_width    = function_exists( 'pktween_get_resolved_container_width' ) ? pktween_get_resolved_container_width() : '100%';
 	$navbar_match_width = (bool) pktween_get_option( 'navbar_match_width', true );
 	$navbar_width       = $navbar_match_width ? $container_width : '100%';
+	$button_radius      = function_exists( 'pktween_get_resolved_button_radius' ) ? pktween_get_resolved_button_radius() : '9999px';
 
 	$inline_css = sprintf(
-		':root,[data-theme="dark"],[data-theme="light"]{--tw-container:%1$s;--tw-navbar-width:%2$s;}',
+		':root,[data-theme="dark"],[data-theme="light"]{--tw-container:%1$s;--tw-navbar-width:%2$s;--tw-btn-radius:%3$s;}',
 		esc_attr( $container_width ),
-		esc_attr( $navbar_width )
+		esc_attr( $navbar_width ),
+		esc_attr( $button_radius )
 	);
 
 	if ( function_exists( 'pktween_resolve_accent_tokens' ) && 'lime' !== pktween_get_option( 'accent_preset', 'lime' ) ) {
@@ -155,6 +157,22 @@ function pktween_enqueue_assets() {
 		array( 'gsap-core', 'gsap-scrolltrigger', 'gsap-motionpath' ),
 		PKTWEEN_VERSION,
 		true
+	);
+
+	$button_style       = function_exists( 'pktween_sanitize_button_style' ) ? pktween_sanitize_button_style( pktween_get_option( 'button_style', 'shiny' ) ) : 'shiny';
+	$button_shape       = function_exists( 'pktween_sanitize_button_shape' ) ? pktween_sanitize_button_shape( pktween_get_option( 'button_shape', 'pill' ) ) : 'pill';
+	$button_magnetic    = (bool) pktween_get_option( 'button_magnetic', true );
+	$button_apply_posts = (bool) pktween_get_option( 'button_apply_posts', true );
+
+	wp_localize_script(
+		'pktween-motion',
+		'pktweenButtonConfig',
+		array(
+			'style'      => $button_style,
+			'shape'      => $button_shape,
+			'magnetic'   => $button_magnetic,
+			'applyPosts' => $button_apply_posts,
+		)
 	);
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
@@ -251,6 +269,17 @@ function pktween_body_classes( $classes ) {
 	if ( is_front_page() ) {
 		$classes[] = 'tw-front-page';
 	}
+
+	$btn_style = function_exists( 'pktween_sanitize_button_style' ) ? pktween_sanitize_button_style( pktween_get_option( 'button_style', 'shiny' ) ) : 'shiny';
+	$btn_shape = function_exists( 'pktween_sanitize_button_shape' ) ? pktween_sanitize_button_shape( pktween_get_option( 'button_shape', 'pill' ) ) : 'pill';
+	$classes[] = 'tw-btn-style-' . sanitize_html_class( $btn_style );
+	$classes[] = 'tw-btn-shape-' . sanitize_html_class( $btn_shape );
+	$classes[] = pktween_get_option( 'button_magnetic', true ) ? 'tw-btn-magnetic-on' : 'tw-btn-magnetic-off';
+
+	if ( pktween_get_option( 'button_apply_posts', true ) ) {
+		$classes[] = 'tw-btn-posts-on';
+	}
+
 	return $classes;
 }
 add_filter( 'body_class', 'pktween_body_classes' );

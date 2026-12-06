@@ -42,6 +42,7 @@
 	--tw-radius-md: 16px;
 	--tw-radius-lg: 24px;
 	--tw-radius-pill: 9999px;
+	--tw-btn-radius: 9999px;
 	--tw-container: 100%;
 	--tw-navbar-width: var(--tw-container);
 }
@@ -543,7 +544,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ==========================================================================
-   2. TWEEN UI BUTTONS: MAGNETIC + SLIDE ARROW + SHINY
+   2. TWEEN UI BUTTONS: 10 PRESET STYLES + 3 SHAPES + MAGNETIC
    ========================================================================== */
 
 .tw-btn {
@@ -553,16 +554,31 @@ h1, h2, h3, h4, h5, h6 {
 	justify-content: center;
 	gap: 0.6rem;
 	padding: 0.85rem 1.55rem;
-	border-radius: var(--tw-radius-pill);
+	border-radius: var(--tw-btn-radius, var(--tw-radius-pill));
 	font-family: var(--tw-font-display);
 	font-weight: 600;
 	font-size: 0.95rem;
+	line-height: 1.25;
 	white-space: nowrap;
 	border: 1px solid transparent;
 	cursor: pointer;
 	overflow: hidden;
-	transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+	isolation: isolate;
+	transition: border-color 0.28s ease, background 0.28s ease, color 0.28s ease, box-shadow 0.32s ease, clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 	will-change: transform;
+}
+
+/* Per-button shape overrides (used by [tw_button] shortcode) */
+.tw-btn.tw-bshape-pill {
+	border-radius: 9999px;
+}
+
+.tw-btn.tw-bshape-rounded {
+	border-radius: 14px;
+}
+
+.tw-btn.tw-bshape-square {
+	border-radius: 4px;
 }
 
 .tw-btn-inner {
@@ -617,32 +633,45 @@ h1, h2, h3, h4, h5, h6 {
 	font-size: 0.86rem;
 }
 
-/* Shiny Button Sweep */
-.tw-btn-shiny::after {
+.tw-btn-lg {
+	padding: 1.02rem 1.9rem;
+	font-size: 1.02rem;
+}
+
+/* 1. Shiny Button Sweep */
+.tw-btn-shiny::after,
+.tw-btn.tw-bstyle-shiny::after {
 	content: "";
 	position: absolute;
 	top: -50%;
-	left: -60%;
+	left: -65%;
 	width: 45%;
 	height: 200%;
-	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
 	transform: rotate(25deg);
 	transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 	z-index: 1;
 	pointer-events: none;
 }
 
-.tw-btn-shiny:hover::after {
-	left: 130%;
+.tw-btn-shiny:hover::after,
+.tw-btn.tw-bstyle-shiny:hover::after {
+	left: 135%;
 }
 
-/* Slide Arrow Button Icon Track */
+/* Disable default shiny sweep when another explicit style is active */
+.tw-btn[data-tw-btn-resolved]:not(.tw-bstyle-shiny)::after {
+	content: none;
+}
+
+/* 2. Slide Arrow Button Icon Track */
 .tw-arrow-track {
 	position: relative;
 	display: inline-flex;
 	width: 18px;
 	height: 18px;
 	overflow: hidden;
+	flex-shrink: 0;
 }
 
 .tw-arrow-track svg {
@@ -664,6 +693,309 @@ h1, h2, h3, h4, h5, h6 {
 
 .tw-btn:hover .tw-arrow-track svg:last-child {
 	transform: translateX(0);
+}
+
+/* 3. Magnetic Button Style */
+.tw-btn.tw-bstyle-magnetic:hover {
+	box-shadow: 0 12px 28px -8px rgba(var(--tw-lime-rgb), 0.35);
+}
+
+/* 4. Dot Bloom Button */
+.tw-btn.tw-bstyle-dot-bloom .tw-dot-bloom-orb {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--tw-lime);
+	flex-shrink: 0;
+	position: relative;
+	z-index: -1;
+	transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.tw-btn.tw-bstyle-dot-bloom.tw-btn-primary .tw-dot-bloom-orb {
+	background: #09090b;
+}
+
+[data-theme="light"] .tw-btn.tw-bstyle-dot-bloom.tw-btn-primary .tw-dot-bloom-orb {
+	background: #18181b;
+}
+
+.tw-btn.tw-bstyle-dot-bloom:hover .tw-dot-bloom-orb {
+	transform: scale(46);
+}
+
+.tw-btn.tw-bstyle-dot-bloom.tw-btn-primary:hover {
+	background: var(--tw-lime);
+	color: #fafafa;
+	border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tw-btn.tw-bstyle-dot-bloom.tw-btn-ghost:hover,
+.tw-btn.tw-bstyle-dot-bloom.tw-btn-dark-ghost:hover {
+	color: var(--tw-on-accent);
+	border-color: var(--tw-lime);
+}
+
+/* 5. Glow Button */
+.tw-btn.tw-bstyle-glow {
+	box-shadow: 0 0 0 1px rgba(var(--tw-lime-rgb), 0.25), 0 0 18px -4px rgba(var(--tw-lime-rgb), 0.32);
+}
+
+.tw-btn.tw-bstyle-glow::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(120px circle at var(--tw-glow-x, 50%) var(--tw-glow-y, 50%), rgba(255, 255, 255, 0.42), rgba(var(--tw-lime-rgb), 0.18) 45%, transparent 72%);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.tw-btn.tw-bstyle-glow:hover {
+	box-shadow: 0 0 0 1px rgba(var(--tw-lime-rgb), 0.65), 0 0 28px 2px rgba(var(--tw-lime-rgb), 0.45), 0 10px 26px -10px rgba(var(--tw-emerald-rgb), 0.45);
+	transform: translateY(-2px);
+}
+
+.tw-btn.tw-bstyle-glow:hover::before {
+	opacity: 1;
+}
+
+/* 6. Text Roll Button */
+.tw-btn.tw-bstyle-text-roll .tw-roll-slot {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	overflow: hidden;
+	height: 1.25em;
+	line-height: 1.25em;
+}
+
+.tw-btn.tw-bstyle-text-roll .tw-roll-line {
+	display: block;
+	transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tw-btn.tw-bstyle-text-roll:hover .tw-roll-line {
+	transform: translateY(-100%);
+}
+
+/* 7. Icon Trail Button */
+.tw-btn.tw-bstyle-icon-trail {
+	padding-right: 0.55rem;
+}
+
+.tw-btn.tw-bstyle-icon-trail .tw-trail-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 28px;
+	width: 28px;
+	border-radius: 9999px;
+	background: rgba(9, 9, 11, 0.14);
+	overflow: hidden;
+	position: relative;
+	transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+	flex-shrink: 0;
+}
+
+.tw-btn.tw-bstyle-icon-trail.tw-btn-ghost .tw-trail-pill,
+.tw-btn.tw-bstyle-icon-trail.tw-btn-dark-ghost .tw-trail-pill {
+	background: rgba(var(--tw-lime-rgb), 0.18);
+	color: var(--tw-lime);
+}
+
+.tw-btn.tw-bstyle-icon-trail .tw-trail-pill svg {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.tw-btn.tw-bstyle-icon-trail .tw-trail-pill svg:nth-child(1) {
+	opacity: 0;
+	transform: translateX(-10px);
+	margin-right: -10px;
+}
+
+.tw-btn.tw-bstyle-icon-trail .tw-trail-pill svg:nth-child(2) {
+	opacity: 0;
+	transform: translateX(-6px);
+	margin-right: -10px;
+}
+
+.tw-btn.tw-bstyle-icon-trail:hover .tw-trail-pill {
+	width: 48px;
+}
+
+.tw-btn.tw-bstyle-icon-trail:hover .tw-trail-pill svg:nth-child(1) {
+	opacity: 0.38;
+	transform: translateX(0);
+	margin-right: -4px;
+}
+
+.tw-btn.tw-bstyle-icon-trail:hover .tw-trail-pill svg:nth-child(2) {
+	opacity: 0.7;
+	transform: translateX(0);
+	margin-right: -4px;
+}
+
+.tw-btn.tw-bstyle-icon-trail:hover .tw-trail-pill svg:nth-child(3) {
+	transform: translateX(1px);
+}
+
+/* 8. Arrow Tile Button */
+.tw-btn.tw-bstyle-arrow-tile {
+	padding-right: 0.45rem;
+}
+
+.tw-btn.tw-bstyle-arrow-tile .tw-arrow-tile-box {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: calc(min(var(--tw-btn-radius, 9999px), 10px));
+	background: rgba(9, 9, 11, 0.16);
+	overflow: hidden;
+	flex-shrink: 0;
+	transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+
+.tw-btn.tw-bstyle-arrow-tile.tw-btn-ghost .tw-arrow-tile-box,
+.tw-btn.tw-bstyle-arrow-tile.tw-btn-dark-ghost .tw-arrow-tile-box {
+	background: var(--tw-lime);
+	color: var(--tw-on-accent);
+}
+
+.tw-btn.tw-bstyle-arrow-tile .tw-arrow-tile-box svg {
+	width: 15px;
+	height: 15px;
+	position: absolute;
+	transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tw-btn.tw-bstyle-arrow-tile .tw-arrow-tile-box svg:last-child {
+	transform: translate(-130%, 130%);
+}
+
+.tw-btn.tw-bstyle-arrow-tile:hover .tw-arrow-tile-box {
+	transform: rotate(8deg) scale(1.06);
+}
+
+.tw-btn.tw-bstyle-arrow-tile:hover .tw-arrow-tile-box svg:first-child {
+	transform: translate(130%, -130%);
+}
+
+.tw-btn.tw-bstyle-arrow-tile:hover .tw-arrow-tile-box svg:last-child {
+	transform: translate(0, 0);
+}
+
+/* 9. Focus Frame Button */
+.tw-btn.tw-bstyle-focus-frame {
+	overflow: visible;
+}
+
+.tw-btn.tw-bstyle-focus-frame .tw-ff-c {
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	border-color: var(--tw-lime);
+	border-style: solid;
+	border-width: 0;
+	opacity: 0;
+	pointer-events: none;
+	transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.tw-btn.tw-bstyle-focus-frame .tw-ff-tl {
+	top: -5px;
+	left: -5px;
+	border-top-width: 2px;
+	border-left-width: 2px;
+	transform: translate(5px, 5px);
+}
+
+.tw-btn.tw-bstyle-focus-frame .tw-ff-tr {
+	top: -5px;
+	right: -5px;
+	border-top-width: 2px;
+	border-right-width: 2px;
+	transform: translate(-5px, 5px);
+}
+
+.tw-btn.tw-bstyle-focus-frame .tw-ff-bl {
+	bottom: -5px;
+	left: -5px;
+	border-bottom-width: 2px;
+	border-left-width: 2px;
+	transform: translate(5px, -5px);
+}
+
+.tw-btn.tw-bstyle-focus-frame .tw-ff-br {
+	bottom: -5px;
+	right: -5px;
+	border-bottom-width: 2px;
+	border-right-width: 2px;
+	transform: translate(-5px, -5px);
+}
+
+.tw-btn.tw-bstyle-focus-frame:hover .tw-ff-c,
+.tw-btn.tw-bstyle-focus-frame:focus-visible .tw-ff-c {
+	opacity: 1;
+	transform: translate(0, 0);
+}
+
+/* 10. Slant Morph Button */
+.tw-btn.tw-bstyle-slant-morph {
+	border-radius: 0 !important;
+	padding-left: 1.85rem;
+	padding-right: 1.85rem;
+	clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+}
+
+.tw-btn.tw-bstyle-slant-morph:hover {
+	clip-path: polygon(0% 0%, calc(100% - 12px) 0%, 100% 100%, 12px 100%);
+}
+
+.tw-btn.tw-bstyle-slant-morph.tw-btn-sm {
+	padding-left: 1.4rem;
+	padding-right: 1.4rem;
+	clip-path: polygon(9px 0%, 100% 0%, calc(100% - 9px) 100%, 0% 100%);
+}
+
+.tw-btn.tw-bstyle-slant-morph.tw-btn-sm:hover {
+	clip-path: polygon(0% 0%, calc(100% - 9px) 0%, 100% 100%, 9px 100%);
+}
+
+/* Shortcode / Post Button wrapper spacing */
+.tw-shortcode-btn-wrap {
+	display: inline-flex;
+	margin: 0.4rem 0.4rem 0.4rem 0;
+}
+
+.tw-shortcode-btn-wrap.is-align-center {
+	display: flex;
+	justify-content: center;
+	margin: 1rem 0;
+}
+
+.tw-shortcode-btn-wrap.is-align-right {
+	display: flex;
+	justify-content: flex-end;
+	margin: 1rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tw-btn,
+	.tw-btn::before,
+	.tw-btn::after,
+	.tw-btn * {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
 }
 
 /* ==========================================================================
@@ -1695,7 +2027,6 @@ h1, h2, h3, h4, h5, h6 {
 .tw-prose a.wp-block-button__link,
 .tw-prose a.wp-element-button,
 .tw-prose a.elementor-button,
-.tw-prose a.tw-btn,
 .tw-prose a.button,
 .tw-prose a.btn {
 	color: #ffffff;
@@ -1704,9 +2035,28 @@ h1, h2, h3, h4, h5, h6 {
 	transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
 }
 
-.tw-prose a.wp-block-button__link:hover,
-.tw-prose a.wp-element-button:hover,
-.tw-prose a.elementor-button:hover {
+.tw-prose a.tw-btn {
+	text-decoration: none !important;
+}
+
+.tw-prose a.tw-btn.tw-btn-primary,
+body.tw-btn-posts-on .tw-prose a.wp-block-button__link.tw-btn-primary,
+body.tw-btn-posts-on .tw-prose a.wp-element-button.tw-btn-primary,
+body.tw-btn-posts-on .tw-prose a.elementor-button.tw-btn-primary {
+	background-color: var(--tw-lime);
+	color: var(--tw-on-accent);
+}
+
+.tw-prose a.tw-btn.tw-btn-ghost,
+body.tw-btn-posts-on .tw-prose a.wp-block-button__link.tw-btn-ghost {
+	background-color: var(--tw-surface);
+	color: var(--tw-text);
+	border-color: var(--tw-border-strong);
+}
+
+.tw-prose a.wp-block-button__link:not(.tw-btn):hover,
+.tw-prose a.wp-element-button:not(.tw-btn):hover,
+.tw-prose a.elementor-button:not(.tw-btn):hover {
 	background-color: var(--tw-lime);
 	color: #09090b;
 	text-decoration: none !important;
@@ -3455,4 +3805,39 @@ h1, h2, h3, h4, h5, h6 {
 	.tw-bento-slot-5 .tw-bento-media {
 		height: 205px;
 	}
+}
+
+
+/* Compact Icon-Only Theme Toggle Button — pixel-matched to .tw-icon-btn */
+.tw-theme-pill.tw-theme-icon-only {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	gap: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	line-height: 0;
+}
+
+.tw-theme-pill.tw-theme-icon-only .tw-theme-icon-sun,
+.tw-theme-pill.tw-theme-icon-only .tw-theme-icon-moon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 17px;
+	height: 17px;
+	line-height: 0;
+}
+
+[data-theme="dark"] .tw-theme-pill.tw-theme-icon-only .tw-theme-icon-moon,
+[data-theme="light"] .tw-theme-pill.tw-theme-icon-only .tw-theme-icon-sun {
+	display: none;
+}
+
+.tw-theme-pill.tw-theme-icon-only svg {
+	width: 17px;
+	height: 17px;
+	display: block;
 }

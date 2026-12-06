@@ -9,8 +9,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$helpdesk_url = pktw_get_option( 'helpdesk_url', 'https://pustikom.uinssc.ac.id' );
-$menu_tree    = pktw_get_gooey_menu_tree();
+$helpdesk_url    = pktw_get_option( 'helpdesk_url', 'https://pustikom.uinssc.ac.id' );
+$navbar_cta_text = trim( (string) pktw_get_option( 'navbar_cta_text', 'Helpdesk' ) );
+$navbar_cta_url  = trim( (string) pktw_get_option( 'navbar_cta_url', '' ) );
+if ( '' === $navbar_cta_url ) {
+	$navbar_cta_url = $helpdesk_url;
+}
+$menu_tree       = pktw_get_gooey_menu_tree();
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -192,18 +197,19 @@ if ( $loader_enabled && ! is_customize_preview() ) :
 						<?php echo pktw_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</button>
 
-					<!-- Tween UI: Theme Toggle Reveal -->
-					<button type="button" class="tw-theme-pill" data-tw-theme-toggle aria-label="<?php esc_attr_e( 'Ubah Mode Warna', 'pustikom-tween-ui' ); ?>">
+					<!-- Tween UI: Theme Toggle Reveal (Icon Only) -->
+					<button type="button" class="tw-theme-pill tw-theme-icon-only" data-tw-theme-toggle aria-label="<?php esc_attr_e( 'Ubah Mode Gelap / Terang', 'pustikom-tween-ui' ); ?>" title="<?php esc_attr_e( 'Mode Gelap / Terang', 'pustikom-tween-ui' ); ?>">
 						<span class="tw-theme-icon-sun"><?php echo pktw_icon( 'sun' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<span class="tw-theme-icon-moon"><?php echo pktw_icon( 'moon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-						<span class="tw-theme-pill-label" data-tw-theme-label>Dark</span>
 					</button>
 
 					<!-- Tween UI: Dot Bloom CTA Button -->
-					<a href="<?php echo esc_url( $helpdesk_url ); ?>" class="tw-goo-cta">
-						<span class="tw-goo-cta-dot" aria-hidden="true"></span>
-						<span class="tw-goo-cta-text"><?php esc_html_e( 'Helpdesk', 'pustikom-tween-ui' ); ?></span>
-					</a>
+					<?php if ( '' !== $navbar_cta_text ) : ?>
+						<a href="<?php echo esc_url( $navbar_cta_url ); ?>" class="tw-goo-cta">
+							<span class="tw-goo-cta-dot" aria-hidden="true"></span>
+							<span class="tw-goo-cta-text"><?php echo esc_html( $navbar_cta_text ); ?></span>
+						</a>
+					<?php endif; ?>
 
 					<button type="button" class="tw-icon-btn tw-mobile-toggle" data-tw-mobile-open aria-expanded="false" aria-controls="tw-mobile-overlay" aria-label="<?php esc_attr_e( 'Buka Menu Navigasi', 'pustikom-tween-ui' ); ?>">
 						<?php echo pktw_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

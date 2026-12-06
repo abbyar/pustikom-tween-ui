@@ -365,3 +365,108 @@ function pktw_get_homepage_slides( $slider_id = 1 ) {
 
 	return $slides;
 }
+
+/**
+ * Shortcode [tw_button] — Render a Tween UI animated button inside any post, page, or widget.
+ *
+ * Examples:
+ *   [tw_button text="Daftar Sekarang" url="https://uinssc.ac.id"]
+ *   [tw_button text="Panduan PDF" url="/panduan" variant="ghost" style="glow" shape="rounded" target="_blank"]
+ *   [tw_button url="/kontak" style="arrow-tile" align="center"]Hubungi Kami[/tw_button]
+ *
+ * @param array<string,string> $atts    Shortcode attributes.
+ * @param string|null          $content Optional enclosed button label.
+ * @return string
+ */
+function pktween_button_shortcode( $atts, $content = null ) {
+	$atts = shortcode_atts(
+		array(
+			'text'     => __( 'Selengkapnya', 'pustikom-tween-ui' ),
+			'url'      => '#',
+			'variant'  => 'primary',
+			'style'    => '',
+			'shape'    => '',
+			'size'     => 'md',
+			'target'   => '',
+			'align'    => '',
+			'magnetic' => '',
+			'class'    => '',
+		),
+		$atts,
+		'tw_button'
+	);
+
+	$label = ( null !== $content && '' !== trim( (string) $content ) )
+		? wp_strip_all_tags( do_shortcode( $content ) )
+		: (string) $atts['text'];
+
+	$variant_map = array(
+		'primary'    => 'tw-btn-primary',
+		'ghost'      => 'tw-btn-ghost',
+		'dark-ghost' => 'tw-btn-dark-ghost',
+	);
+	$variant_key = strtolower( trim( (string) $atts['variant'] ) );
+	$classes     = array(
+		'tw-btn',
+		isset( $variant_map[ $variant_key ] ) ? $variant_map[ $variant_key ] : 'tw-btn-primary',
+	);
+
+	$size_key = strtolower( trim( (string) $atts['size'] ) );
+	if ( 'sm' === $size_key ) {
+		$classes[] = 'tw-btn-sm';
+	} elseif ( 'lg' === $size_key ) {
+		$classes[] = 'tw-btn-lg';
+	}
+
+	if ( '' !== trim( (string) $atts['class'] ) ) {
+		foreach ( preg_split( '/\s+/', trim( (string) $atts['class'] ) ) as $extra_class ) {
+			$classes[] = sanitize_html_class( $extra_class );
+		}
+	}
+
+	$data_attrs = '';
+	$raw_style  = strtolower( trim( (string) $atts['style'] ) );
+	if ( '' !== $raw_style && function_exists( 'pktween_get_button_style_choices' ) ) {
+		$valid_styles = pktween_get_button_style_choices();
+		if ( array_key_exists( $raw_style, $valid_styles ) ) {
+			$data_attrs .= sprintf( ' data-tw-btn-style="%s"', esc_attr( $raw_style ) );
+		}
+	}
+
+	$raw_shape = strtolower( trim( (string) $atts['shape'] ) );
+	if ( '' !== $raw_shape && function_exists( 'pktween_get_button_shape_choices' ) ) {
+		$valid_shapes = pktween_get_button_shape_choices();
+		if ( array_key_exists( $raw_shape, $valid_shapes ) ) {
+			$data_attrs .= sprintf( ' data-tw-btn-shape="%s"', esc_attr( $raw_shape ) );
+		}
+	}
+
+	$raw_mag = strtolower( trim( (string) $atts['magnetic'] ) );
+	if ( in_array( $raw_mag, array( 'true', '1', 'yes', 'on' ), true ) ) {
+		$data_attrs .= ' data-tw-magnetic="true"';
+	} elseif ( in_array( $raw_mag, array( 'false', '0', 'no', 'off' ), true ) ) {
+		$data_attrs .= ' data-tw-magnetic="false"';
+	}
+
+	$target_attr = '';
+	if ( '_blank' === trim( (string) $atts['target'] ) ) {
+		$target_attr = ' target="_blank" rel="noopener noreferrer"';
+	}
+
+	$html = sprintf(
+		'<a href="%1$s" class="%2$s"%3$s%4$s><span class="tw-btn-inner"><span>%5$s</span></span></a>',
+		esc_url( $atts['url'] ),
+		esc_attr( implode( ' ', array_unique( array_filter( $classes ) ) ) ),
+		$data_attrs,
+		$target_attr,
+		esc_html( $label )
+	);
+
+	$align_key = strtolower( trim( (string) $atts['align'] ) );
+	if ( in_array( $align_key, array( 'center', 'right' ), true ) ) {
+		return sprintf( '<div class="tw-shortcode-btn-wrap is-align-%1$s">%2$s</div>', esc_attr( $align_key ), $html );
+	}
+
+	return sprintf( '<span class="tw-shortcode-btn-wrap">%s</span>', $html );
+}
+add_shortcode( 'tw_button', 'pktween_button_shortcode' );

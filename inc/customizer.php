@@ -307,6 +307,77 @@ function pktween_resolve_accent_tokens() {
 }
 
 /**
+ * Available Tween UI button animation styles.
+ *
+ * @return array<string, string>
+ */
+function pktween_get_button_style_choices() {
+	return array(
+		'shiny'       => __( 'Shiny — Kilau Cahaya (Default)', 'pustikom-tween-ui' ),
+		'slide-arrow' => __( 'Slide Arrow — Panah Geser', 'pustikom-tween-ui' ),
+		'magnetic'    => __( 'Magnetic — Tarik Kursor', 'pustikom-tween-ui' ),
+		'dot-bloom'   => __( 'Dot Bloom — Titik Mekar', 'pustikom-tween-ui' ),
+		'glow'        => __( 'Glow — Pendaran Cahaya', 'pustikom-tween-ui' ),
+		'text-roll'   => __( 'Text Roll — Teks Bergulir', 'pustikom-tween-ui' ),
+		'icon-trail'  => __( 'Icon Trail — Jejak Panah', 'pustikom-tween-ui' ),
+		'arrow-tile'  => __( 'Arrow Tile — Ubin Panah', 'pustikom-tween-ui' ),
+		'focus-frame' => __( 'Focus Frame — Bingkai Fokus', 'pustikom-tween-ui' ),
+		'slant-morph' => __( 'Slant Morph — Tepi Miring Dinamis', 'pustikom-tween-ui' ),
+	);
+}
+
+/**
+ * Sanitize button animation style selection.
+ *
+ * @param string $value Selected style.
+ * @return string
+ */
+function pktween_sanitize_button_style( $value ) {
+	$choices = pktween_get_button_style_choices();
+	return array_key_exists( $value, $choices ) ? $value : 'shiny';
+}
+
+/**
+ * Available button corner shape presets.
+ *
+ * @return array<string, string>
+ */
+function pktween_get_button_shape_choices() {
+	return array(
+		'pill'    => __( 'Pill / Kapsul (Default)', 'pustikom-tween-ui' ),
+		'rounded' => __( 'Rounded / Membulat (14px)', 'pustikom-tween-ui' ),
+		'square'  => __( 'Kotak / Tegas (4px)', 'pustikom-tween-ui' ),
+	);
+}
+
+/**
+ * Sanitize button corner shape selection.
+ *
+ * @param string $value Selected shape.
+ * @return string
+ */
+function pktween_sanitize_button_shape( $value ) {
+	$choices = pktween_get_button_shape_choices();
+	return array_key_exists( $value, $choices ) ? $value : 'pill';
+}
+
+/**
+ * Resolve CSS border-radius value for the active button shape.
+ *
+ * @param string|null $shape Optional shape override.
+ * @return string
+ */
+function pktween_get_resolved_button_radius( $shape = null ) {
+	$shape = null !== $shape ? pktween_sanitize_button_shape( $shape ) : pktween_sanitize_button_shape( pktween_get_option( 'button_shape', 'pill' ) );
+	$map   = array(
+		'pill'    => '9999px',
+		'rounded' => '14px',
+		'square'  => '4px',
+	);
+	return isset( $map[ $shape ] ) ? $map[ $shape ] : '9999px';
+}
+
+/**
  * Register Customizer panels, sections, and settings.
  *
  * @param WP_Customize_Manager $wp_customize Customizer instance.
@@ -513,6 +584,90 @@ function pktween_customize_register( $wp_customize ) {
 		)
 	);
 
+	// 0.6. Gaya Tombol Tween UI.
+	$wp_customize->add_section(
+		'pktween_button_section',
+		array(
+			'title'       => __( 'Gaya Tombol Tween UI', 'pustikom-tween-ui' ),
+			'description' => __( 'Pilih jenis animasi dan bentuk sudut tombol di seluruh tema. Anda juga bisa memakai shortcode [tw_button text="Label" url="https://..."] di dalam postingan.', 'pustikom-tween-ui' ),
+			'panel'       => 'pktween_panel',
+			'priority'    => 7,
+		)
+	);
+
+	$wp_customize->add_setting(
+		'pktween_button_style',
+		array(
+			'default'           => 'shiny',
+			'sanitize_callback' => 'pktween_sanitize_button_style',
+		)
+	);
+
+	$wp_customize->add_control(
+		'pktween_button_style',
+		array(
+			'label'       => __( 'Jenis Animasi Tombol', 'pustikom-tween-ui' ),
+			'description' => __( 'Berlaku untuk seluruh tombol utama & sekunder tema (10 varian Tween UI).', 'pustikom-tween-ui' ),
+			'section'     => 'pktween_button_section',
+			'type'        => 'select',
+			'choices'     => pktween_get_button_style_choices(),
+		)
+	);
+
+	$wp_customize->add_setting(
+		'pktween_button_shape',
+		array(
+			'default'           => 'pill',
+			'sanitize_callback' => 'pktween_sanitize_button_shape',
+		)
+	);
+
+	$wp_customize->add_control(
+		'pktween_button_shape',
+		array(
+			'label'   => __( 'Bentuk Sudut Tombol', 'pustikom-tween-ui' ),
+			'section' => 'pktween_button_section',
+			'type'    => 'select',
+			'choices' => pktween_get_button_shape_choices(),
+		)
+	);
+
+	$wp_customize->add_setting(
+		'pktween_button_magnetic',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'pktween_sanitize_checkbox',
+		)
+	);
+
+	$wp_customize->add_control(
+		'pktween_button_magnetic',
+		array(
+			'label'       => __( 'Aktifkan efek Magnetic pada tombol', 'pustikom-tween-ui' ),
+			'description' => __( 'Tombol akan sedikit tertarik mengikuti arah kursor saat diarahkan (khusus perangkat desktop).', 'pustikom-tween-ui' ),
+			'section'     => 'pktween_button_section',
+			'type'        => 'checkbox',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'pktween_button_apply_posts',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'pktween_sanitize_checkbox',
+		)
+	);
+
+	$wp_customize->add_control(
+		'pktween_button_apply_posts',
+		array(
+			'label'       => __( 'Terapkan juga pada tombol di postingan & halaman', 'pustikom-tween-ui' ),
+			'description' => __( 'Tombol dari Block Editor (Gutenberg) dan Elementor di dalam konten artikel akan otomatis mengikuti gaya tombol Tween UI yang dipilih.', 'pustikom-tween-ui' ),
+			'section'     => 'pktween_button_section',
+			'type'        => 'checkbox',
+		)
+	);
+
 	// 1. Hero & Morphing Text.
 	$wp_customize->add_section(
 		'pktween_hero_section',
@@ -622,6 +777,16 @@ function pktween_customize_register( $wp_customize ) {
 		'main_campus_url' => array(
 			'label'   => __( 'URL Portal Utama UIN SSC', 'pustikom-tween-ui' ),
 			'default' => 'https://uinssc.ac.id',
+			'type'    => 'url',
+		),
+		'navbar_cta_text' => array(
+			'label'   => __( 'Teks Tombol CTA Navbar (kanan atas)', 'pustikom-tween-ui' ),
+			'default' => 'Helpdesk',
+			'type'    => 'text',
+		),
+		'navbar_cta_url'  => array(
+			'label'   => __( 'URL Tombol CTA Navbar (kosongkan = ikut URL Helpdesk)', 'pustikom-tween-ui' ),
+			'default' => '',
 			'type'    => 'url',
 		),
 	);

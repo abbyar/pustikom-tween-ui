@@ -325,42 +325,179 @@
 	}
 
 	/* =========================================================================
-	   4. MAGNETIC BUTTONS
+	   4. TWEEN UI BUTTONS (10 PRESETS + MAGNETIC + POST BUTTON INTEGRATION)
 	   ========================================================================= */
-	function initMagneticButtons() {
-		if (prefersReducedMotion || !hasGSAP) return;
-		if (window.matchMedia && !window.matchMedia('(pointer: fine)').matches) return;
+	function initTweenButtons() {
+		var cfg = window.pktweenButtonConfig || {
+			style: 'shiny',
+			shape: 'pill',
+			magnetic: true,
+			applyPosts: true,
+		};
 
-		var buttons = document.querySelectorAll('[data-tw-magnetic]');
-		buttons.forEach(function (btn) {
+		var ARROW_RIGHT_SVG =
+			'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+		var CHEVRON_RIGHT_SVG =
+			'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+		var ARROW_UP_RIGHT_SVG =
+			'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+
+		// 4a. Optionally upgrade WordPress Block Editor & Elementor buttons inside posts/pages.
+		if (cfg.applyPosts) {
+			var postBtns = document.querySelectorAll(
+				'.tw-prose a.wp-block-button__link, .tw-prose a.wp-element-button, .tw-prose a.elementor-button'
+			);
+			postBtns.forEach(function (el) {
+				if (el.classList.contains('tw-btn')) return;
+				el.classList.add('tw-btn');
+				var isOutline = el.closest('.is-style-outline');
+				el.classList.add(isOutline ? 'tw-btn-ghost' : 'tw-btn-primary');
+			});
+		}
+
+		// 4b. Enhance every .tw-btn with its resolved Tween UI style.
+		var allBtns = document.querySelectorAll('.tw-btn');
+		var pointerFine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+		allBtns.forEach(function (btn) {
+			if (btn.getAttribute('data-tw-btn-resolved') === '1') return;
+
+			var style = btn.getAttribute('data-tw-btn-style') || cfg.style || 'shiny';
+			var shapeOverride = btn.getAttribute('data-tw-btn-shape');
 			var inner = btn.querySelector('.tw-btn-inner');
-			var xTo = window.gsap.quickTo(btn, 'x', { duration: 0.45, ease: 'power3.out' });
-			var yTo = window.gsap.quickTo(btn, 'y', { duration: 0.45, ease: 'power3.out' });
-			var ixTo = inner
-				? window.gsap.quickTo(inner, 'x', { duration: 0.45, ease: 'power3.out' })
-				: null;
-			var iyTo = inner
-				? window.gsap.quickTo(inner, 'y', { duration: 0.45, ease: 'power3.out' })
-				: null;
 
-			btn.addEventListener('mousemove', function (e) {
-				var rect = btn.getBoundingClientRect();
-				var dx = e.clientX - (rect.left + rect.width / 2);
-				var dy = e.clientY - (rect.top + rect.height / 2);
-				xTo(dx * 0.28);
-				yTo(dy * 0.28);
-				if (ixTo && iyTo) {
-					ixTo(dx * 0.14);
-					iyTo(dy * 0.14);
+			if (!inner) {
+				inner = document.createElement('span');
+				inner.className = 'tw-btn-inner';
+				while (btn.firstChild) {
+					inner.appendChild(btn.firstChild);
 				}
-			});
+				btn.appendChild(inner);
+			}
 
-			btn.addEventListener('mouseleave', function () {
-				window.gsap.to(btn, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.4)' });
-				if (inner) {
+			btn.classList.add('tw-bstyle-' + style);
+			if (shapeOverride) {
+				btn.classList.add('tw-bshape-' + shapeOverride);
+			}
+			btn.setAttribute('data-tw-btn-resolved', '1');
+
+			var existingTrack = inner.querySelector('.tw-arrow-track');
+
+			if (style === 'slide-arrow') {
+				if (!existingTrack) {
+					var track = document.createElement('span');
+					track.className = 'tw-arrow-track';
+					track.setAttribute('aria-hidden', 'true');
+					track.innerHTML = ARROW_RIGHT_SVG + ARROW_RIGHT_SVG;
+					inner.appendChild(track);
+				}
+			} else if (style === 'dot-bloom') {
+				if (!inner.querySelector('.tw-dot-bloom-orb')) {
+					var orb = document.createElement('span');
+					orb.className = 'tw-dot-bloom-orb';
+					orb.setAttribute('aria-hidden', 'true');
+					inner.insertBefore(orb, inner.firstChild);
+				}
+			} else if (style === 'glow') {
+				if (pointerFine && !prefersReducedMotion) {
+					btn.addEventListener('mousemove', function (e) {
+						var rect = btn.getBoundingClientRect();
+						btn.style.setProperty('--tw-glow-x', (e.clientX - rect.left) + 'px');
+						btn.style.setProperty('--tw-glow-y', (e.clientY - rect.top) + 'px');
+					});
+				}
+			} else if (style === 'text-roll') {
+				if (!inner.querySelector('.tw-roll-slot')) {
+					var labelNode = null;
+					for (var i = 0; i < inner.childNodes.length; i++) {
+						var node = inner.childNodes[i];
+						if (node.nodeType === 1 && node.tagName === 'SPAN' && !node.classList.contains('tw-arrow-track') && node.textContent.trim()) {
+							labelNode = node;
+							break;
+						}
+						if (node.nodeType === 3 && node.textContent.trim()) {
+							var wrapped = document.createElement('span');
+							wrapped.textContent = node.textContent.trim();
+							inner.replaceChild(wrapped, node);
+							labelNode = wrapped;
+							break;
+						}
+					}
+					if (labelNode) {
+						var text = labelNode.textContent;
+						var slot = document.createElement('span');
+						slot.className = 'tw-roll-slot';
+						var l1 = document.createElement('span');
+						l1.className = 'tw-roll-line';
+						l1.textContent = text;
+						var l2 = document.createElement('span');
+						l2.className = 'tw-roll-line';
+						l2.setAttribute('aria-hidden', 'true');
+						l2.textContent = text;
+						slot.appendChild(l1);
+						slot.appendChild(l2);
+						labelNode.parentNode.replaceChild(slot, labelNode);
+					}
+				}
+			} else if (style === 'icon-trail') {
+				if (existingTrack) existingTrack.style.display = 'none';
+				if (!inner.querySelector('.tw-trail-pill')) {
+					var trail = document.createElement('span');
+					trail.className = 'tw-trail-pill';
+					trail.setAttribute('aria-hidden', 'true');
+					trail.innerHTML = CHEVRON_RIGHT_SVG + CHEVRON_RIGHT_SVG + CHEVRON_RIGHT_SVG;
+					inner.appendChild(trail);
+				}
+			} else if (style === 'arrow-tile') {
+				if (existingTrack) existingTrack.style.display = 'none';
+				if (!inner.querySelector('.tw-arrow-tile-box')) {
+					var tile = document.createElement('span');
+					tile.className = 'tw-arrow-tile-box';
+					tile.setAttribute('aria-hidden', 'true');
+					tile.innerHTML = ARROW_UP_RIGHT_SVG + ARROW_UP_RIGHT_SVG;
+					inner.appendChild(tile);
+				}
+			} else if (style === 'focus-frame') {
+				if (!btn.querySelector('.tw-ff-c')) {
+					['tl', 'tr', 'bl', 'br'].forEach(function (pos) {
+						var c = document.createElement('span');
+						c.className = 'tw-ff-c tw-ff-' + pos;
+						c.setAttribute('aria-hidden', 'true');
+						btn.appendChild(c);
+					});
+				}
+			}
+
+			// 4c. Magnetic cursor pull (GSAP quickTo).
+			var magAttr = btn.getAttribute('data-tw-magnetic');
+			var enableMagnetic =
+				style === 'magnetic' ||
+				(magAttr === 'true') ||
+				(Boolean(cfg.magnetic) && magAttr !== 'false');
+
+			if (enableMagnetic && !prefersReducedMotion && hasGSAP && pointerFine) {
+				var pullStrength = style === 'magnetic' ? 0.34 : 0.24;
+				var innerStrength = style === 'magnetic' ? 0.16 : 0.12;
+				var xTo = window.gsap.quickTo(btn, 'x', { duration: 0.45, ease: 'power3.out' });
+				var yTo = window.gsap.quickTo(btn, 'y', { duration: 0.45, ease: 'power3.out' });
+				var ixTo = window.gsap.quickTo(inner, 'x', { duration: 0.45, ease: 'power3.out' });
+				var iyTo = window.gsap.quickTo(inner, 'y', { duration: 0.45, ease: 'power3.out' });
+
+				btn.addEventListener('mousemove', function (e) {
+					var rect = btn.getBoundingClientRect();
+					var dx = e.clientX - (rect.left + rect.width / 2);
+					var dy = e.clientY - (rect.top + rect.height / 2);
+					xTo(dx * pullStrength);
+					yTo(dy * pullStrength);
+					ixTo(dx * innerStrength);
+					iyTo(dy * innerStrength);
+				});
+
+				btn.addEventListener('mouseleave', function () {
+					window.gsap.to(btn, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.4)' });
 					window.gsap.to(inner, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.4)' });
-				}
-			});
+				});
+			}
 		});
 	}
 
@@ -1834,7 +1971,7 @@
 		initNavbarGooeyBloom();
 		initThemeToggleReveal();
 		initMorphingText();
-		initMagneticButtons();
+		initTweenButtons();
 		initNumberCounters();
 		initIntegrationHub();
 		initSlidingTabs();
